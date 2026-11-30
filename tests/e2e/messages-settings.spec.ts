@@ -1,0 +1,55 @@
+import { test, expect, _electron as electron, type ElectronApplication } from '@playwright/test';
+import { mkdtemp, mkdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { Store } from '../../packages/persistence';
+import { canonicalDirectory } from '../../packages/security';
+
+test('configuração persistente e respostas Markdown com código, listas e tabelas seguras', async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'octopus-message-ui-'));
+  const userData = path.join(folder, 'data'); await mkdir(userData);
+  const file = path.join(userData, 'octopus.sqlite');
+  const store = new Store(file, path.resolve('migrations/001_initial.sql'));
+  const project = store.createProject('Experiência de conversa', await canonicalDirectory(folder));
+  const session = store.createSession(project, 'claude', 'Implementação');
+  const run = store.startExecution(session.sessao_id, 'Explique o fluxo de aprovação.');
+  const markdown = '## Desenho do fluxo\n\nUma resposta com **formatação**, `código inline` e referências.\n\n- Primeiro item\n- Segundo item\n\n| Estado | Ação |\n|---|---|\n| Rascunho | Revisar |\n\n```sql\nALTER TABLE exemplo ADD COLUMN estado text;\n```\n\n```\nbloco sem linguagem\n```\n\n> A decisão continua com você.\n\n<script>window.markdownHacked=true</script>\n\n[Link inseguro](javascript:alert(1))\n\n![Imagem remota](https://example.invalid/pixel.png)';
+  store.addMessage(session.sessao_id, run.id, 'assistente', markdown);
+  store.setModel(session.sessao_id, run.id, 'modelo-informado-no-teste');
+  store.finishExecution(session.sessao_id, run.id, 'concluida', 0, null); store.setState(session.sessao_id, 'ociosa');
+  store.saveLayout({ abertas: [session.sessao_id], ativa: session.sessao_id, dividido: false, tema: 'escuro', som: false, silenciadas: [] });
+  store.close();
+  const env: Record<string, string> = Object.fromEntries(Object.entries({ ...process.env, OCTOPUS_DATA_DIR: userData }).filter((entry): entry is [string, string] => entry[1] !== undefined));
+  delete env.ELECTRON_RUN_AS_NODE; delete env.OCTOPUS_DEV_URL;
+  let app: ElectronApplication | undefined;
+  try {
+    app = await electron.launch({ args: [path.resolve('dist/main/index.js')], env });
+    let page = await app.firstWindow(); const remote: string[] = [];
+    page.on('request', request => { if (request.url().includes('example.invalid')) remote.push(request.url()); });
+    await expect(page.getByRole('heading', { name: 'Desenho do fluxo' })).toBeVisible();
+    await expect(page.locator('.markdown-message strong')).toHaveText('formatação');
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copiar bloco de código' })).toHaveCount(2);
+    await expect(page.locator('.code-block pre').first()).toContainText('ALTER TABLE');
+    await expect(page.locator('.code-block pre').last()).toContainText('bloco sem linguagem');
+    expect(await page.evaluate(() => (window as any).markdownHacked)).toBeUndefined();
+    expect(remote).toHaveLength(0);
+    await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
+    await expect(page.locator('.message-model')).toHaveText('modelo-informado-no-teste');
+    await page.locator('.chat-scroll').evaluate(element => { element.scrollTop = 0; });
+    await page.screenshot({ path: 'test-results/markdown-response.png' });
+    await page.getByRole('button', { name: 'Configurar agente', exact: true }).click();
+    await expect(page.getByText('Consultando modelos da ferramenta instalada…')).toHaveCount(0, { timeout: 25000 });
+    await page.getByLabel('Modelo do agente').selectOption('__custom__');
+    await page.getByLabel('Identificador do modelo').fill('sonnet');
+    await page.getByLabel('Esforço do agente').selectOption('low');
+    await page.getByLabel('Política de aprovação').selectOption('aprovacao');
+    await page.screenshot({ path: 'test-results/agent-settings.png' });
+    await page.getByRole('button', { name: 'Salvar configuração' }).click();
+    await expect(page.getByRole('button', { name: 'Configurar agente' })).toContainText('sonnet');
+    await app.close(); app = await electron.launch({ args: [path.resolve('dist/main/index.js')], env }); page = await app.firstWindow();
+    await expect(page.getByRole('button', { name: 'Configurar agente' })).toContainText('Pedir aprovação');
+    await expect(page.getByRole('button', { name: 'Configurar agente' })).toContainText('Baixo');
+    await expect(page.getByRole('heading', { name: 'Desenho do fluxo' })).toBeVisible();
+  } finally { await app?.close(); await rm(folder, { recursive: true, force: true }); }
+});

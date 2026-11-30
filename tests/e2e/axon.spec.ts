@@ -1,0 +1,55 @@
+import { test, expect, _electron as electron, type ElectronApplication } from '@playwright/test';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+
+test('Axon integrado: criar índice, revisar contexto, enviar e recuperar histórico', async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'octopus-e2e-axon-'));
+  let application: ElectronApplication | undefined;
+  const env: Record<string, string> = Object.fromEntries(Object.entries({ ...process.env, OCTOPUS_DATA_DIR: path.join(folder, 'data') }).filter((entry): entry is [string, string] => entry[1] !== undefined));
+  delete env.ELECTRON_RUN_AS_NODE; delete env.OCTOPUS_DEV_URL;
+  const launch = () => electron.launch({ args: [path.resolve('dist/main/index.js')], env });
+  try {
+    await writeFile(path.join(folder, 'invoice.py'), 'def calculate_invoice_total(items):\n    """Calculate invoice total for customer."""\n    return sum(items)\n');
+    application = await launch(); let page = await application.firstWindow();
+    await expect(page.getByText('Tudo sob controle.')).toBeVisible();
+    expect(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())).toBe(true);
+    await page.getByRole('button', { name: 'Adicionar meu primeiro projeto' }).click();
+    await page.getByLabel('Nome do projeto').fill('Axon E2E'); await page.getByLabel('Diretório local').fill(folder);
+    await page.getByRole('button', { name: 'Adicionar projeto', exact: true }).last().click();
+    await page.getByPlaceholder('Sessão Simulado').fill('Consulta Axon');
+    await page.getByRole('button', { name: 'Criar sessão', exact: true }).click();
+    await page.getByRole('button', { name: 'Configurar contexto Axon' }).click();
+    await expect(page.getByText('Verificando Axon local…')).toHaveCount(0);
+    test.skip(await page.getByText('Axon indisponível', { exact: true }).isVisible(), 'Axon local não instalado.');
+    await page.getByRole('button', { name: 'Criar índice', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Atualizar índice', exact: true })).toBeVisible();
+    await page.getByLabel('Usar Axon nesta sessão').check();
+    await expect(page.getByLabel('Usar Axon nesta sessão')).toBeChecked();
+    await page.getByLabel('Mensagem para Consulta Axon').fill('Explique calculate_invoice_total invoice customer total');
+    await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+    await expect(page.getByRole('dialog', { name: 'Revisar contexto Axon' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Interromper', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText('invoice.py:1', { exact: true })).toBeVisible();
+    await page.screenshot({ path: 'test-results/axon-preview.png' });
+    await page.getByRole('button', { name: 'Voltar à mensagem' }).click();
+    await expect(page.getByLabel('Mensagem para Consulta Axon')).not.toBeEmpty();
+    await page.getByRole('button', { name: 'Configurar contexto Axon' }).click();
+    await page.getByRole('button', { name: 'Prévia do contexto' }).click();
+    await page.getByRole('button', { name: 'Enviar com contexto Axon' }).click();
+    await expect(page.getByText('Contexto Axon enviado', { exact: true })).toBeVisible();
+    await expect(page.getByText('Nenhum arquivo foi alterado', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Interromper', exact: true })).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/axon-session.png' });
+    await application.close(); application = await launch(); page = await application.firstWindow();
+    await page.getByRole('button', { name: 'Configurar contexto Axon' }).click();
+    await expect(page.getByLabel('Usar Axon nesta sessão')).toBeChecked();
+    await expect(page.getByText('Contexto Axon enviado', { exact: true })).toBeVisible();
+    await page.getByLabel('Usar Axon nesta sessão').uncheck();
+    await page.getByLabel('Mensagem para Consulta Axon').fill('Agora sem contexto extra');
+    await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Agora sem contexto extra', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Interromper', exact: true })).toHaveCount(0);
+  } finally { await application?.close(); await rm(folder, { recursive: true, force: true }); }
+});

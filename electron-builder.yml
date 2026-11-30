@@ -1,0 +1,48 @@
+appId: com.octopus.desktop
+productName: Octopus
+copyright: Copyright © 2026 Octopus contributors
+directories:
+  output: release
+  buildResources: assets
+asar: true
+npmRebuild: false
+files:
+  - dist/**/*
+  - migrations/*.sql
+  - package.json
+  - THIRD_PARTY_NOTICES.md
+  - '!node_modules/@anthropic-ai/claude-agent-sdk-*/**/*'
+extraResources:
+  - from: packages/agents/simulator.mjs
+    to: runtime/simulator.mjs
+  - from: packages/axon/bridge.py
+    to: runtime/axon-bridge.py
+  - from: assets/octopus.ico
+    to: octopus.ico
+  - from: README.md
+    to: README.md
+win:
+  icon: assets/octopus.ico
+  executableName: Octopus
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  artifactName: Octopus-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Octopus
+  uninstallDisplayName: Octopus
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  installerLanguages: [pt_BR, en_US]
+  language: 1046
+portable:
+  artifactName: Octopus-Portable-${version}-${arch}.${ext}
+publish: null

@@ -1,0 +1,43 @@
+import { _electron as electron, expect } from '@playwright/test';
+import { access, mkdtemp, mkdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const executablePath = path.resolve(process.argv[2] || path.join(root, 'release/win-unpacked/Octopus.exe'));
+await access(executablePath);
+const folder = await mkdtemp(path.join(tmpdir(), 'octopus-packaged-')); const project = path.join(folder, 'Projeto de teste'); await mkdir(project);
+const env = { ...process.env, OCTOPUS_DATA_DIR: path.join(folder, 'data') }; delete env.ELECTRON_RUN_AS_NODE; delete env.OCTOPUS_DEV_URL;
+let app;
+try {
+  app = await electron.launch({ executablePath, args: [], env }); let page = await app.firstWindow();
+  expect(await app.evaluate(({ app }) => app.isPackaged)).toBe(true);
+  await expect(page.getByRole('heading', { name: 'Tudo sob controle.' })).toBeVisible();
+  await expect(page.locator('.brand .octopus-logo')).toBeVisible();
+  expect(await page.locator('.brand .octopus-logo').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+  await page.getByRole('button', { name: 'Adicionar meu primeiro projeto' }).click();
+  await page.getByLabel('Nome do projeto', { exact: true }).fill('Projeto de distribuição');
+  await page.getByLabel('Diretório local', { exact: true }).fill(project);
+  await page.getByRole('button', { name: 'Adicionar projeto', exact: true }).last().click();
+  await page.getByPlaceholder('Sessão Simulado').fill('Verificação instalada');
+  await page.getByRole('button', { name: 'Criar sessão', exact: true }).click();
+  await page.getByLabel('Mensagem para Verificação instalada').fill('Conferir o pacote instalado sem chamar provedores.');
+  await page.getByRole('button', { name: 'Enviar mensagem', exact: true }).click();
+  await expect(page.getByText('Nenhum arquivo foi alterado', { exact: false })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('button', { name: 'Interromper', exact: true })).toHaveCount(0);
+  const snapshot = await page.evaluate(() => window.octopus.carregar());
+  expect(snapshot.projetos).toHaveLength(1);
+  const axon = await page.evaluate(id => window.octopus.axonStatus(id), snapshot.sessoes[0].sessao_id);
+  expect(axon.aviso ?? '').not.toMatch(/can't open file|No such file|ENOENT/i);
+  await mkdir(path.join(root, 'test-results'), { recursive: true });
+  await page.screenshot({ path: path.join(root, 'test-results/packaged-app.png') });
+  await app.close(); app = await electron.launch({ executablePath, args: [], env }); page = await app.firstWindow();
+  await expect(page.getByRole('tab', { name: 'Verificação instalada' })).toBeVisible();
+  await expect(page.getByText('Conferir o pacote instalado sem chamar provedores.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Servidores locais', exact: true }).click();
+  await page.getByRole('tab', { name: /Portas em uso/ }).click();
+  await expect(page.getByText('Consultando a máquina…', { exact: true })).toHaveCount(0, { timeout: 20000 });
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  console.log(`Pacote aprovado: ${executablePath}\nPrimeira execução vazia, logo, simulador, persistência e painel local verificados.`);
+} finally { await app?.close(); await rm(folder, { recursive: true, force: true }); }
