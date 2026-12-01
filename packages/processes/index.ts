@@ -2,7 +2,7 @@ import { spawn, type ChildProcess, type ChildProcessWithoutNullStreams } from 'n
 import { StringDecoder } from 'node:string_decoder';
 import type { AgentId } from '../contracts';
 import { normalize, type NormalizedSignal } from '../agents';
-import { redactDiagnostics } from '../security';
+import { redactDiagnostics, projectEnvironment } from '../security';
 
 export interface ProcessResult { code: number | null; cancelled: boolean; completed: boolean; error: string | null }
 export interface ProcessHandle { cancel(): Promise<void> }
@@ -23,7 +23,7 @@ export function runProcess(options: {
   onSignal: (signal: NormalizedSignal) => void;
   onExit: (result: ProcessResult) => void;
 }): ProcessHandle {
-  const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
+  const env: NodeJS.ProcessEnv = { ...projectEnvironment(), NO_COLOR: '1' };
   if (options.agent === 'simulado') Object.assign(env, { ELECTRON_RUN_AS_NODE: '1' });
   else delete env.ELECTRON_RUN_AS_NODE;
   const child: ChildProcessWithoutNullStreams = spawn(options.executable, options.args, {

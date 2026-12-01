@@ -4,7 +4,7 @@ import path, { delimiter } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { AxonContextProvider, AxonPreview, AxonStatus, Session } from '../contracts';
-import { canonicalDirectory, redactDiagnostics } from '../security';
+import { canonicalDirectory, redactDiagnostics, projectEnvironment } from '../security';
 
 const statusSchema = z.object({ instalado: z.boolean(), versao: z.string().nullable(), indexado: z.boolean(),
   arquivos: z.number().int().nonnegative(), simbolos: z.number().int().nonnegative(), decisoes: z.number().int().nonnegative(),
@@ -24,6 +24,7 @@ export class AxonService implements AxonContextProvider {
   private indexing = new Set<string>();
   private previews = new Map<string, CachedContext>();
   private disposed = false;
+  private workspaceIndexes = new Set<string>();
   constructor(private bridge: string, private interpreter?: string) {}
   get activeCount(): number { return this.children.size; }
   get maintenanceCount(): number { return this.indexing.size; }
@@ -45,7 +46,7 @@ export class AxonService implements AxonContextProvider {
     if (this.disposed) throw new Error('O Octopus está encerrando.');
     if (this.children.size >= 6) throw new Error('O Axon está atendendo outras consultas. Tente novamente em instantes.');
     return new Promise((resolve, reject) => {
-      const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
+      const env = projectEnvironment();
       const child = spawn(executable, ['-I', '-B', '-X', 'utf8', this.bridge], {
         cwd: root, env, shell: false, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
       });
@@ -95,6 +96,10 @@ export class AxonService implements AxonContextProvider {
   async prepare(session: Session, prompt: string): Promise<AxonPreview> {
     if (!session.axon_ativo) throw new Error('Ative o Axon nesta sessão antes de consultar contexto.');
     const root = await canonicalDirectory(session.caminho_execucao);
+    if (session.ambiente?.modo === 'isolado' && !this.workspaceIndexes.has(root)) {
+      if (!(await this.status(root)).indexado) await this.index(root);
+      this.workspaceIndexes.add(root);
+    }
     if (this.indexing.has(root)) throw new Error('Aguarde a atualização do índice antes de preparar contexto.');
     const result = contextSchema.parse(await this.request(root, 'context', { query: prompt, decisions: Boolean(session.axon_decisoes) }));
     if (!session.axon_decisoes && result.decisoes.length) throw new Error('O Axon retornou decisões sem autorização.');

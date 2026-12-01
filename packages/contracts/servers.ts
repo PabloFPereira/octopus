@@ -17,6 +17,7 @@ export const serverSchemas = {
   id: z.object({ servidor_id: z.string().uuid() }).strict(),
   pasta: z.object({ projeto_id: z.string().uuid(), caminho_execucao: z.string().trim().min(1).max(4096) }).strict(),
   abrir: z.object({ url: localServerInput.shape.url }).strict(),
+  agente: z.object({ name: localServerInput.shape.nome, command: localServerInput.shape.comando, url: localServerInput.shape.url, directory: localServerInput.shape.caminho_execucao.optional(), restart: z.boolean().optional() }).strict(),
   encerrar: z.object({ pid: z.number().int().min(5).max(4294967295), porta: z.number().int().min(1).max(65535), processo: z.string().min(1).max(200), inicio_timestamp: z.string().datetime({ offset: true }) }).strict(),
 };
 export type ListenerTarget = z.infer<typeof serverSchemas.encerrar>;

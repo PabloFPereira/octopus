@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
-import type { AgentAvailability, AgentId, Session, UsageSignal } from '../contracts';
+import type { AgentAvailability, AgentId, Session, UsageSignal, AgentActivity } from '../contracts';
 
 export type NormalizedSignal = { type: 'text'; text: string } | { type: 'native'; id: string }
+  | { type: 'activity'; activity: AgentActivity }
   | { type: 'model'; model: string }
   | { type: 'usage'; usage: UsageSignal }
   | { type: 'result'; success: boolean; error?: string };

@@ -4,6 +4,10 @@
 
 Aplicativo desktop para Windows com sessões independentes de **Claude Code** e **Codex**, contexto **Axon** opcional, histórico local, acompanhamento de tokens e administração de localhost. Interface em português, com temas claro e escuro.
 
+**Código-fonte 1.2.0:** sessões Git isoladas por worktree e branch, fila de integração com revisão, validações e resolução de conflitos. Veja o [manual de isolamento e integração](docs/isolamento-e-integracao.md). Os instaladores publicados nos links abaixo são da versão **1.0.0**; para usar as funcionalidades da 1.2.0, execute ou compile o código-fonte conforme este manual.
+
+**Fluxo de desenvolvimento introduzido na 1.1.0:** execução autônoma via CLI, resposta final em destaque, comandos em detalhes recolhidos, Axon automático e servidores locais que permanecem ativos entre mensagens. Consulte o [guia de desenvolvimento](docs/fluxo-desenvolvimento.md). Os downloads públicos abaixo continuam sendo a versão 1.0.0.
+
 **Downloads:** [Instalador Windows x64](https://github.com/PabloFPereira/octopus/releases/download/v1.0.0/Octopus-Setup-1.0.0-x64.exe) · [Versão portátil](https://github.com/PabloFPereira/octopus/releases/download/v1.0.0/Octopus-Portable-1.0.0-x64.exe) · [Release e hashes de integridade](https://github.com/PabloFPereira/octopus/releases/tag/v1.0.0)
 
 ## Instalar no Windows

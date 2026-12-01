@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.0",
+  "versao": "1.2.0",
   "arquivos": [
     {
       "arquivo": ".gitattributes",
@@ -17,29 +17,14 @@
       "sha256": "3bb1b33a81e174e7931eb2e5a7758dbc657f737c279e54b427704df0f8098f68"
     },
     {
-      "arquivo": "Octopus.md",
-      "bytes": 34369,
-      "sha256": "d1df4096ce22f8c42d40418c627879ffc1ad9970a0d5998f8cff3e4c356c778e"
-    },
-    {
-      "arquivo": "README.md",
-      "bytes": 8956,
-      "sha256": "7e13ba5fc9bf11fe406ba84fe3f41807ccbd409805301b851f917ae39ba7a5d2"
-    },
-    {
-      "arquivo": "THIRD_PARTY_NOTICES.md",
-      "bytes": 1145,
-      "sha256": "61dfb753498afb33e1cf385d5f43e6c39a220588c56f1c843d196f0dab0fdf55"
-    },
-    {
       "arquivo": "apps/desktop/main/index.ts",
-      "bytes": 15124,
-      "sha256": "4e1ff79e012db110da68c372599377d0a408abbf07773da0a4124dba2da44a86"
+      "bytes": 16942,
+      "sha256": "f569e47106c30f5cf40b0e77e15a4e4e40003af5144be1089a6c961e098b2d16"
     },
     {
       "arquivo": "apps/desktop/preload/index.ts",
-      "bytes": 3446,
-      "sha256": "0f868288a6e268b8ecb555a52ed9b403a1ef734845a99090d44a5578bd070feb"
+      "bytes": 4617,
+      "sha256": "3b950582fa2ecff9f896ae255cb6c61634b4f933316467750763e986efe44a3f"
     },
     {
       "arquivo": "apps/desktop/renderer/index.html",
@@ -58,13 +43,13 @@
     },
     {
       "arquivo": "apps/desktop/renderer/src/AgentSettings.tsx",
-      "bytes": 6640,
-      "sha256": "36689bb1e9403bd1031db15d1f6cd4d36847b212216779ae28cd82afb882d3f1"
+      "bytes": 7507,
+      "sha256": "9393646fe3d8d9429f1f32567360b307230ecf948d0e271b2a4ca9e66a886a40"
     },
     {
       "arquivo": "apps/desktop/renderer/src/App.tsx",
-      "bytes": 45456,
-      "sha256": "92e491be223c42a1db1adccb1369c7dfa22afa21094f3113072dd76581c2f4da"
+      "bytes": 47588,
+      "sha256": "7ab00f064dc80e28ab9ea66ed4a22af29562565d2e8248ba25e7df53efad7f26"
     },
     {
       "arquivo": "apps/desktop/renderer/src/ApprovalCards.tsx",
@@ -73,28 +58,13 @@
     },
     {
       "arquivo": "apps/desktop/renderer/src/AxonControls.tsx",
-      "bytes": 7976,
-      "sha256": "465c611e24f716bc8ee7fa1be3d909a8252c73a28e98ed3d9ed0bb4e857daf52"
+      "bytes": 8622,
+      "sha256": "214c608f3b70bf2208be50031188cc608e5863aa8293df4ffc2e7f7b34ef19b3"
     },
     {
       "arquivo": "apps/desktop/renderer/src/ComposerPopover.tsx",
       "bytes": 1774,
       "sha256": "20510e5984ea755e29a7b64eea5d21ae1c7231b2a3c90cd1a4987e41896c82fd"
-    },
-    {
-      "arquivo": "apps/desktop/renderer/src/LocalServersPanel.tsx",
-      "bytes": 21049,
-      "sha256": "196667523c7b5e37255491c4ece687edb36ef39143d708d901443a837c18a3db"
-    },
-    {
-      "arquivo": "apps/desktop/renderer/src/MarkdownMessage.tsx",
-      "bytes": 2168,
-      "sha256": "8673a7ef00fc46c7f2e82a6b2f307d47cc1f73b0770c16437721ce812b8f8f79"
-    },
-    {
-      "arquivo": "apps/desktop/renderer/src/UsagePanel.tsx",
-      "bytes": 9217,
-      "sha256": "f3a692c59ba1bb1bfc4b30595887d01b25e7939ba51f144d067cbbd1872f03ec"
     },
     {
       "arquivo": "apps/desktop/renderer/src/design.css",
@@ -107,9 +77,29 @@
       "sha256": "c59778eee2378415caad94eb5e64d9d91ae89b9849f6a2402dd1fafe5dcfdc10"
     },
     {
+      "arquivo": "apps/desktop/renderer/src/execution.css",
+      "bytes": 2507,
+      "sha256": "1f898b3bf9e3f23fe368d6463fdef2b117598c877c2697dbc8c99a4158344899"
+    },
+    {
+      "arquivo": "apps/desktop/renderer/src/ExecutionActivity.tsx",
+      "bytes": 4138,
+      "sha256": "7615f092193c5b3d1586a308c0a4157256530208a90070feaadbc4d36da0b270"
+    },
+    {
+      "arquivo": "apps/desktop/renderer/src/LocalServersPanel.tsx",
+      "bytes": 21261,
+      "sha256": "2d75425132a5ff565a0e0fe04d7e5dd2290ae98e3295348ac2279ffad2536182"
+    },
+    {
       "arquivo": "apps/desktop/renderer/src/main.tsx",
-      "bytes": 272,
-      "sha256": "c8d1b3cfee101780339f472a71b2b7014b585e321228446bdbc0df7a3fe456ae"
+      "bytes": 325,
+      "sha256": "37ae9b0118638a007f3f5567b34b174f4f73153749bf1481aec69b1de54f5d54"
+    },
+    {
+      "arquivo": "apps/desktop/renderer/src/MarkdownMessage.tsx",
+      "bytes": 2168,
+      "sha256": "8673a7ef00fc46c7f2e82a6b2f307d47cc1f73b0770c16437721ce812b8f8f79"
     },
     {
       "arquivo": "apps/desktop/renderer/src/servers.css",
@@ -120,6 +110,66 @@
       "arquivo": "apps/desktop/renderer/src/style.css",
       "bytes": 36272,
       "sha256": "b067eaf9d9768bbd178631cf50182ae7215db02bb22286afa9968c33b8720745"
+    },
+    {
+      "arquivo": "apps/desktop/renderer/src/UsagePanel.tsx",
+      "bytes": 9217,
+      "sha256": "f3a692c59ba1bb1bfc4b30595887d01b25e7939ba51f144d067cbbd1872f03ec"
+    },
+    {
+      "arquivo": "apps/desktop/renderer/src/WorkspacePanel.tsx",
+      "bytes": 10787,
+      "sha256": "389d307c2955b8dd338d99e70e5ac3e26e22903678eed11ce1238ed07c0b1f63"
+    },
+    {
+      "arquivo": "apps/desktop/renderer/src/workspaces.css",
+      "bytes": 2744,
+      "sha256": "71386277bbb12333f04e16c84dde810ff1a84866af82cab16d90402116ff5fb2"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-dark.png",
+      "bytes": 362848,
+      "sha256": "a75461aea734946e5e1691adcf8853fa7ea96e60549964c3f55d9c0d7e10db9b"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-dark.svg",
+      "bytes": 4035,
+      "sha256": "2fadf420b8bb427ca15428f842742299bc051c1ceec7f518ddb3a41b39ece93c"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-transparent.png",
+      "bytes": 228169,
+      "sha256": "91cb235ff956c452bf8c5b207225a3f8f1ad00872d01af31bb17445e71b59a55"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-transparent.svg",
+      "bytes": 3987,
+      "sha256": "0c880dfb9623c163b8bea88f7b9c3d0cfdd59483700aff28b5ba98d80b4bb918"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-white-text.png",
+      "bytes": 223976,
+      "sha256": "b0b438e4aa672610c288fb7a97d8075ea9b723ed59dcf22ebd1fe78142833563"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-white-text.svg",
+      "bytes": 3987,
+      "sha256": "9c33308f08420dd9adf6aedb6d26c68ec00be84e8ae8797352a9a31d5dd94d28"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-white.png",
+      "bytes": 224984,
+      "sha256": "89a63ca4787b5575afb04c004c824a968e2fe5bc0825617b168b24def3240cee"
+    },
+    {
+      "arquivo": "assets/brand/octopus-logo-white.svg",
+      "bytes": 4035,
+      "sha256": "79bc72d330d5193f135a87160480b6287eeb90fe75a8160ef1474e6d8ee4859d"
+    },
+    {
+      "arquivo": "assets/brand/preview.png",
+      "bytes": 49029,
+      "sha256": "ff4b012a21b29d642b767ad409eea5c7fe115b0ae9be56fe4a911761666e3404"
     },
     {
       "arquivo": "assets/octopus-mark.svg",
@@ -143,8 +193,8 @@
     },
     {
       "arquivo": "docs/axon-integracao.md",
-      "bytes": 6970,
-      "sha256": "062fa18a9a725b71e39b0be9a398f62ff23f64f17c9bbf63713c563a61c4d796"
+      "bytes": 7662,
+      "sha256": "6ea91ee2a1cb37a171d743bd60ffc62094199f1f66327a2139b7b480e278ec12"
     },
     {
       "arquivo": "docs/distribuicao.md",
@@ -152,14 +202,24 @@
       "sha256": "e4588e0e5f407141a7017e3f3f0a31a80d9b8c085e85b6fd500e3bc7bd25e990"
     },
     {
+      "arquivo": "docs/fluxo-desenvolvimento.md",
+      "bytes": 5416,
+      "sha256": "2220abe4faa4ec1061f01615e556a40b2f83e3689aa417d860db5da4c51c50aa"
+    },
+    {
       "arquivo": "docs/guia-de-uso.md",
-      "bytes": 19766,
-      "sha256": "5ef06f8764b478487163b26e1d9fdf3cc6c0fa0ac14c7b250b2af08096334b7d"
+      "bytes": 20756,
+      "sha256": "5e11bf34509d0d7f8dc12d34db0fce64b882457c49e5a6aeae7e6ea10a0b12e5"
+    },
+    {
+      "arquivo": "docs/isolamento-e-integracao.md",
+      "bytes": 6283,
+      "sha256": "f61c5e594be441b02e6bd3462d066fb937593105de6e145f3fbb10737b4a611e"
     },
     {
       "arquivo": "docs/release-notes.md",
-      "bytes": 1563,
-      "sha256": "92ef9741dd0892803cf35837645037b9ff16ec648b304fdaa8cdb31727f05e31"
+      "bytes": 2911,
+      "sha256": "f7b9cb663c17dfa71f3bc7eaefeaf31c472e970f458d9256c87e35e098fad4ab"
     },
     {
       "arquivo": "electron-builder.yml",
@@ -192,39 +252,59 @@
       "sha256": "fa8950a0cb91417a98b78f6071d66f22e037497b73267cf74bc805e243c2a54a"
     },
     {
+      "arquivo": "migrations/006_execution_activity.sql",
+      "bytes": 502,
+      "sha256": "332f553ea989b84d3ff2ee99b9d73be58420ff6827a5f72c055f381da80829b9"
+    },
+    {
+      "arquivo": "migrations/007_workspaces.sql",
+      "bytes": 594,
+      "sha256": "d7c9162af01ee5ac0f41b6fb114e43ec0ade498863bdca702ad2e98a7c0b78f8"
+    },
+    {
+      "arquivo": "Octopus.md",
+      "bytes": 34536,
+      "sha256": "8e9058260fd68b100112ede7a0178afb5099ca6eb9884648816b8d896530d143"
+    },
+    {
       "arquivo": "package-lock.json",
       "bytes": 337808,
-      "sha256": "78bf60d8472826a6448b991230c4005d38acc885f1d20b8fab070a4bc2cb657a"
+      "sha256": "2f5e38701928d7b3d154a9dd831fd75b72ff76c8068937a4ac208b611e0931b5"
     },
     {
       "arquivo": "package.json",
       "bytes": 1628,
-      "sha256": "36dd68edbfec9bb4c6af481ca4bc42db75a72b7fe9223aa635e8fdb27b2136d7"
+      "sha256": "a8a56ee6fbe8968483d5e55932b79835eced4b6fd71d2370aa1839ba1ed44bc4"
     },
     {
       "arquivo": "packages/agents/claude.ts",
-      "bytes": 5526,
-      "sha256": "1c9d78ad9abcb850176e4ee891178070e83aec72acaa1a248730fed42360af5c"
+      "bytes": 9195,
+      "sha256": "0978a5b0cf7e6606f9b8cd7505679981c7effb8ea018c8704193189bb402b8e6"
     },
     {
       "arquivo": "packages/agents/codex.ts",
-      "bytes": 6503,
-      "sha256": "fb4c44fdea4c84f0487ea2af889dcabf6f1188f9ec80f7bfad5d267fc8bde97a"
+      "bytes": 12027,
+      "sha256": "4994ad0e7be75f98e6b01bc9a850e532461b2f2d1ff4207a424112baf821ee35"
+    },
+    {
+      "arquivo": "packages/agents/development.ts",
+      "bytes": 3939,
+      "sha256": "eacae394023966deaad9c5c6ea22f901e5770ee6e2293ce816a4f32ec7b1a45e"
     },
     {
       "arquivo": "packages/agents/index.ts",
-      "bytes": 5649,
-      "sha256": "4aa96067e0703c43a0b887d9a9c815bb84b9004071ebb5282b49e20513a1eee5"
+      "bytes": 5714,
+      "sha256": "90e586774612735cc2802d61c6906a7f7cba758fca9c2bc2ac1c431afd1ba943"
     },
     {
       "arquivo": "packages/agents/rpc.ts",
-      "bytes": 4007,
-      "sha256": "6647c645524efa42ca6f8f9a9562681c5de5224924a68ae6afa569b2c7809d8f"
+      "bytes": 4042,
+      "sha256": "e19cb90f338b0bd05af6e88aad6835f68dcc4a74ec44727a63083f5065fdf848"
     },
     {
       "arquivo": "packages/agents/runtime.ts",
-      "bytes": 508,
-      "sha256": "e7479474228e346488bb0d8f8b57b695d6c73617eb2f36364565be213e738f29"
+      "bytes": 756,
+      "sha256": "0bb4161bb6cf4018d55f59a50df1dd96be9bdc8c644ec492d0274ff20dd2c450"
     },
     {
       "arquivo": "packages/agents/simulator.mjs",
@@ -243,18 +323,18 @@
     },
     {
       "arquivo": "packages/axon/index.ts",
-      "bytes": 9068,
-      "sha256": "994a5d72f06f1c4c7f0fca8c7aec3eef2d7135a1003dd02dc5f1a32a74798758"
+      "bytes": 9305,
+      "sha256": "c4f93f001773c82b0e4a6999aa1b085745e7ce9e8122f25c1370e5983389a094"
     },
     {
       "arquivo": "packages/contracts/index.ts",
-      "bytes": 10111,
-      "sha256": "1be8a8763d9f4bf145159cb0fe199d35d9777c497319ff4983d489cd71d42184"
+      "bytes": 12286,
+      "sha256": "b99c923e79850b6d3826c4ee7d377460770791de214176688915ec5bbdf60394"
     },
     {
       "arquivo": "packages/contracts/servers.ts",
-      "bytes": 2620,
-      "sha256": "848d367a7fd6cf8de9f0cd0034001944c458d55b6be67e087ba04ca364fbd1ef"
+      "bytes": 2858,
+      "sha256": "ce396578837657cbc1964df26f3e699f0f6c60eae41919f907558403d7975d8f"
     },
     {
       "arquivo": "packages/contracts/state.ts",
@@ -262,14 +342,19 @@
       "sha256": "629b9d7763a109c3f6d4dafedaab5b1c9a08f7272b345c70e84f40c0566747b7"
     },
     {
+      "arquivo": "packages/contracts/workspaces.ts",
+      "bytes": 1404,
+      "sha256": "146822201709b975b4c910e26834753a031e1f7aa96e59467fee7670b36eed55"
+    },
+    {
       "arquivo": "packages/core/context.ts",
-      "bytes": 400,
-      "sha256": "40b31cef4f5fb37d5f642bce093be435e3ad0f78f0e0a37cef92124760211e16"
+      "bytes": 497,
+      "sha256": "de40f5e64d941d56a505ef6abf8f2a8ce0613054663df51e6a484b7b9954e6d8"
     },
     {
       "arquivo": "packages/core/index.ts",
-      "bytes": 10954,
-      "sha256": "d8510ea0b319d2b70f7e126cf803c0919555f6e15a62af539d0381139f29805d"
+      "bytes": 16622,
+      "sha256": "6079550cf3ec6ece5e30d140680b5759bbb231a855ac705b3f21fdf5cccf7ec1"
     },
     {
       "arquivo": "packages/core/usage.ts",
@@ -278,23 +363,23 @@
     },
     {
       "arquivo": "packages/git/index.ts",
-      "bytes": 1237,
-      "sha256": "4dc4200941498d576929746cc11b8eb4ed15d6a57a864f2919433406f1b544ea"
+      "bytes": 1657,
+      "sha256": "df7c8c15152c7441ba01c25604a1da6b1ec80f5ae19380e50e24ebe08a11799d"
     },
     {
       "arquivo": "packages/persistence/index.ts",
-      "bytes": 21213,
-      "sha256": "c7acd773666ceae718760735187417ed834e59357dd3aac08d25677fde373f6e"
+      "bytes": 25904,
+      "sha256": "59f1c8ae707040765d6fb8be26811cf7355f3708c59de7fa3eb07a045a6116ca"
     },
     {
       "arquivo": "packages/processes/index.ts",
-      "bytes": 4971,
-      "sha256": "25b9526313cc3854d62aba5ebe331ff852d09afb89e342973f33b739665c2814"
+      "bytes": 5000,
+      "sha256": "4f10e2f53fde06752702ed12958cd3cd406a8f0fa985c971c5e4a71a92a499ec"
     },
     {
       "arquivo": "packages/security/index.ts",
-      "bytes": 1278,
-      "sha256": "32c5793bbdb7affd19b793bbd84008f5aae5a7fcee925cb58dfd4a2a1f53ef9a"
+      "bytes": 1888,
+      "sha256": "dcf2adf3ac2cbc287c02547102b68f5a26c581442b36d374bacd9a4f7cdccae7"
     },
     {
       "arquivo": "packages/servers/commands.ts",
@@ -303,8 +388,8 @@
     },
     {
       "arquivo": "packages/servers/index.ts",
-      "bytes": 15601,
-      "sha256": "27a07bd42f43963213e0b9978474632bacc649315c51384700aa386ad4f76041"
+      "bytes": 18922,
+      "sha256": "e63db7def021cb21689529ea9ad77ff6f89b4d96f5fc5b184cb5396591f5a01f"
     },
     {
       "arquivo": "packages/servers/inventory.ts",
@@ -322,9 +407,19 @@
       "sha256": "1f16f0e21bedc244b4cb8e3b10f627140a5ef1dfa74e479529c30ad371df601b"
     },
     {
+      "arquivo": "packages/workspaces/index.ts",
+      "bytes": 28915,
+      "sha256": "402fd6f6b6870f801bb6f80318fdfb2acd8d0de748062e88d1165018a6e87680"
+    },
+    {
       "arquivo": "playwright.config.ts",
       "bytes": 189,
       "sha256": "ce80675841c17850a78775b49d15dc4c555ee2a8e6176b16c2fd8f4583f1070c"
+    },
+    {
+      "arquivo": "README.md",
+      "bytes": 9700,
+      "sha256": "a1446d7a3bb2b691800c3872cfc61e54fdb0a14138552e521404fed3aecedc01"
     },
     {
       "arquivo": "scripts/build.mjs",
@@ -343,8 +438,8 @@
     },
     {
       "arquivo": "scripts/share.mjs",
-      "bytes": 5187,
-      "sha256": "dcda1be309866225e9a6fb6f578658c564c590bdabab60541fe367222671a104"
+      "bytes": 5255,
+      "sha256": "1e0349d40239aaf67461d15c35b8779375c745109a75ff5aae960f75b29c6d2b"
     },
     {
       "arquivo": "scripts/test-packaged.mjs",
@@ -353,8 +448,8 @@
     },
     {
       "arquivo": "tests/e2e/axon.spec.ts",
-      "bytes": 4554,
-      "sha256": "582f52971654eb5521f0eaa8e5137a50ef5ca0243bf13bd25a7337ca51f5b202"
+      "bytes": 5290,
+      "sha256": "6c5209bc336be72df15dfe3c42f5238e0ae213c0fd092dd1d7b1d10bf86e176b"
     },
     {
       "arquivo": "tests/e2e/design-usage-notices.spec.ts",
@@ -365,6 +460,11 @@
       "arquivo": "tests/e2e/desktop.spec.ts",
       "bytes": 5273,
       "sha256": "d6f85ef726da4e98cea635e2b9432826a350b726df73d806389348e95a429876"
+    },
+    {
+      "arquivo": "tests/e2e/development-ui.spec.ts",
+      "bytes": 3719,
+      "sha256": "c65bd0a21783c824b93e7967854862f228e5d3cdb7601e6505b571dc6446b7fd"
     },
     {
       "arquivo": "tests/e2e/local-servers.spec.ts",
@@ -387,9 +487,14 @@
       "sha256": "fa96561106bfa1cdb6c433e8f57f48374e5bf7e9c409b7eda58701a356c99c3a"
     },
     {
+      "arquivo": "tests/e2e/workspaces.spec.ts",
+      "bytes": 4939,
+      "sha256": "aaa4d8dd0e85ca1e39f75f2a054394c73f47b4dcf6b9d570dab052ad15a3bb7d"
+    },
+    {
       "arquivo": "tests/integration/agent-protocols.test.ts",
-      "bytes": 8108,
-      "sha256": "ed94e9efa87ccdaaa23781a94709f19703e88f1b253ed63386a90871a70cb1bd"
+      "bytes": 8164,
+      "sha256": "5c2e8a24b9268910ee95fca90f32bb1e0f54e4a5666f4c385ec337cf0bf4ee26"
     },
     {
       "arquivo": "tests/integration/approvals.test.ts",
@@ -398,8 +503,13 @@
     },
     {
       "arquivo": "tests/integration/axon.test.ts",
-      "bytes": 12629,
-      "sha256": "5a699b590d5bc308c2c888176b2fda9ff4cfb6988bea14f98e05b9cf5d8219a8"
+      "bytes": 12636,
+      "sha256": "2498492a7ea3144901f85d768ad60de0a3d065c219e5f9d362c08086bdb5c345"
+    },
+    {
+      "arquivo": "tests/integration/development-flow.test.ts",
+      "bytes": 10836,
+      "sha256": "35f018d18547b60add7034b82e3a8f12034d75be9dbf6cb3073f0a6858b0b285"
     },
     {
       "arquivo": "tests/integration/foundation.test.ts",
@@ -408,8 +518,8 @@
     },
     {
       "arquivo": "tests/integration/local-servers.test.ts",
-      "bytes": 13478,
-      "sha256": "84d3f79881dc328d74c051ca41cc854b7e78abc81b9bc5d56f3bbfbc6adba88f"
+      "bytes": 15497,
+      "sha256": "3ad9a94e38e4c16ab0e573396cd3cf9edabe486d846d0806dae4c0a68af1e7a1"
     },
     {
       "arquivo": "tests/integration/shared-project.test.ts",
@@ -422,14 +532,29 @@
       "sha256": "4a684a19d9ce913232eef099e7fc26dc6ebd389ba80d2e7d99b0e819ce7f9c74"
     },
     {
+      "arquivo": "tests/integration/workspaces.test.ts",
+      "bytes": 21489,
+      "sha256": "47d94f45ff268c23825407ff6728cd443e746281fe7040b77c2018bb947460d6"
+    },
+    {
       "arquivo": "tests/unit/agent-settings.test.ts",
-      "bytes": 2413,
-      "sha256": "e74c650914343624d3e48340aec71f98533d80cf6b1bfe53933b547679c3c487"
+      "bytes": 2522,
+      "sha256": "286fc4b8d8b3cdbdab06ae446f6154240b8ff8ac38cd28d9f6a674e0945ecb94"
     },
     {
       "arquivo": "tests/unit/contracts.test.ts",
       "bytes": 2631,
       "sha256": "79f19189e63343ab4eb5b981f82ac1096a00db3cff7c12763b0c7dc5f24eeb24"
+    },
+    {
+      "arquivo": "tests/unit/project-environment.test.ts",
+      "bytes": 658,
+      "sha256": "fb35e964d9b8f46e93146db8f3b3bd0e0248a3bd8736fc384d7ed77192450611"
+    },
+    {
+      "arquivo": "THIRD_PARTY_NOTICES.md",
+      "bytes": 1145,
+      "sha256": "61dfb753498afb33e1cf385d5f43e6c39a220588c56f1c843d196f0dab0fdf55"
     },
     {
       "arquivo": "tsconfig.json",

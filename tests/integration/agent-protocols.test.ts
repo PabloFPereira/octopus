@@ -15,7 +15,7 @@ test('SDK Claude encaminha aprovação e decisão ao callback e não usa aprova�
     let asked = 0; let allowed: boolean | undefined; let text = ''; let model = ''; let tokens = 0;
     const factory = ((input: Parameters<typeof query>[0]) => {
       const iterator = (async function* () {
-        const decision = await input.options!.canUseTool!('Write', { file_path: 'demo.txt' }, { signal: new AbortController().signal } as any);
+        const decision = input.options!.canUseTool ? await input.options!.canUseTool('Write', { file_path: 'demo.txt' }, { signal: new AbortController().signal } as any) : { behavior: 'allow' };
         allowed = decision?.behavior === 'allow';
         yield { type: 'system', subtype: 'init', session_id: 'test-session', model: 'test-model' };
         yield { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Resposta' } } };
@@ -29,7 +29,7 @@ test('SDK Claude encaminha aprovação e decisão ao callback e não usa aprova�
     } as Session, prompt: 'pedido', onSignal: signal => { if (signal.type === 'text') text += signal.text; if (signal.type === 'model') model = signal.model; if (signal.type === 'usage') tokens = signal.usage.acumulado.total; },
       onApproval: async () => { asked++; return false; }, onExit: resolve }, factory));
     assert.equal(allowed, expected); assert.equal(asked, mode === 'aprovacao' ? 1 : 0);
-    assert.equal(text, 'Resposta\n\n'); assert.equal(model, 'test-model'); assert.equal(result.completed, true);
+    assert.equal(text, 'Resposta'); assert.equal(model, 'test-model'); assert.equal(result.completed, true);
     assert.equal(tokens, 150);
   }
 });
@@ -72,7 +72,7 @@ test('Codex RPC retoma com política explícita, transmite modelo/esforço e res
         caminho_execucao: directory, modelo: 'fixture-model', esforco: 'low', modo_acesso: 'aprovacao', sessao_externa_id: 'saved-thread',
       } as Session, prompt: 'teste', onSignal: signal => { if (signal.type === 'text') text += signal.text; if (signal.type === 'usage') { tokens = signal.usage.acumulado.total; readings.push(tokens); } },
         onApproval: async () => { asked++; return allow; }, onExit: resolve }, (_exe, _args, cwd, notification, request) => new StdioRpc(process.execPath, [script], cwd, notification, request)));
-      assert.equal(asked, 1); assert.equal(result.completed, allow); assert.equal(text, 'Resultado\n\n');
+      assert.equal(asked, 1); assert.equal(result.completed, allow); assert.equal(text, allow ? 'Resultado' : '');
       assert.equal(tokens, 100);
       assert.deepEqual(readings, [100]);
       const start = JSON.parse(await readFile(path.join(directory, 'thread.json'), 'utf8'));

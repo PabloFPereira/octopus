@@ -1,23 +1,30 @@
-# Octopus 1.0.0 — Windows x64
+# Octopus 1.2.0 — Notas da versão
 
-Seus agentes de IA, projetos e servidores locais em um só aplicativo.
+Esta versão do código-fonte reúne as melhorias de desenvolvimento da 1.1 e o isolamento de sessões da 1.2. Os instaladores de uma Release anterior continuam correspondendo à versão indicada em seus nomes. Consulte os [downloads publicados](https://github.com/PabloFPereira/octopus/releases) ou compile este código conforme o README.
 
-## Downloads
+## Desenvolvimento por CLI
 
-- **Octopus-Setup-1.0.0-x64.exe**: instalador por usuário, com atalhos no menu Iniciar e na área de trabalho.
-- **Octopus-Portable-1.0.0-x64.exe**: executável sem instalação. O histórico continua em `%APPDATA%\Octopus`.
-- **Octopus-Source-1.0.0.zip**: código-fonte com manual de instalação, sem dados pessoais, projetos ou conversas.
-- **SHA256SUMS.txt**: hashes para verificar a integridade dos downloads.
+- Claude Code com ferramentas nativas para editar, executar comandos, testar e criar builds; Codex pelo app-server com política explícita de execução.
+- Novas sessões reais usam **Executar direto**; sessões antigas conservam modelo, esforço e permissão. Perfis **Rápido · Haiku**, **Equilibrado · Sonnet** e **Profundo · Opus** no chat.
+- Resultado final em destaque e comandos, arquivos, estados e saídas em **Ações executadas**, recolhidas por padrão. Comentários intermediários e blocos de raciocínio não entram na resposta do chat.
+- Menos consultas repetidas de modelos e transferência de histórico ao iniciar tarefas Codex.
+- Axon com envio automático, revisão manual opcional e buscas durante a tarefa.
+- Ferramenta de servidor persistente pelo painel **Localhost**, independente do processo do agente.
 
-Não é necessário instalar Node.js, npm ou Electron para usar os executáveis. Claude Code e Codex precisam ser instalados e autenticados separadamente, com a conta de cada usuário. Axon é opcional. Consulte o README para os passos completos.
+## Agentes em paralelo e integração
 
-## Incluído nesta versão
+- Branch e worktree próprios para cada sessão Git, mantendo a pasta original intacta durante o desenvolvimento.
+- Proteção de pastas sem Git: uma execução por vez em diretórios iguais ou sobrepostos.
+- Fila compartilhada por repositório, inclusive entre projetos em subpastas de um monorepo.
+- Combinação com o destino atual em um candidato separado, comandos de validação configuráveis, diff e saída para revisão.
+- Aplicação somente após os testes e a revisão; avanços no destino invalidam a aprovação anterior e exigem reconstrução e novos testes.
+- Resolução explícita de conflitos, preservação de mudanças locais, cancelamento e recuperação da fila após reinício.
+- Novas tabelas locais de atividade, ambientes e integrações, com migrações que preservam projetos, sessões e mensagens.
 
-- Sessões independentes de Claude Code e Codex, abas e visualização lado a lado.
-- Seleção de modelo, esforço e permissões; respostas em Markdown e notificações.
-- Histórico local em SQLite, consumo reportado pelos agentes e limite mensal opcional.
-- Administração de localhost: portas, PID, memória, comandos, logs e encerramento confirmado de servidores.
-- Integração opcional com Axon para revisar contexto antes do envio.
-- Nova identidade visual Octopus, temas claro e escuro e interface em português.
+O isolamento requer Git, commit inicial e checkout original limpo. Dependências, ambientes virtuais e arquivos ignorados não são compartilhados. Conflitos de intenção continuam exigindo revisão humana. Worktrees não são uma sandbox do sistema operacional.
 
-Esta distribuição inicial não possui assinatura digital de editor nem atualização automática. As ferramentas de IA seguem suas próprias condições de uso e cobrança. Não desative proteções do sistema para instalar.
+## Verificação
+
+As alterações foram verificadas com testes de domínio, processos, Git e interface, além de um fluxo real do Claude Haiku com Axon, edição, comando de teste, servidor persistente e integração. O pacote Windows foi validado em primeira execução e com dados existentes.
+
+Não inclui atualização automática nem assinatura digital de editor. Claude Code, Codex e Axon são instalados separadamente e usam a configuração de cada usuário. Instalação, permissões e cobrança estão documentadas no README.

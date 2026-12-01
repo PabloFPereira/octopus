@@ -21,7 +21,7 @@ async function collect(relative) {
   else if (extensions.has(path.extname(file))) files.push(relative);
 }
 for (const directory of ['apps', 'assets', 'migrations', 'packages', 'scripts', 'tests', '.github']) await collect(directory);
-for (const relative of ['README.md', 'Octopus.md', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'playwright.config.ts', 'electron-builder.yml', '.gitignore', '.gitattributes', 'docs/guia-de-uso.md', 'docs/axon-integracao.md', 'docs/distribuicao.md', 'docs/release-notes.md', 'LICENSE']) if (await exists(path.join(root, relative))) files.push(relative);
+for (const relative of ['README.md', 'Octopus.md', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'playwright.config.ts', 'electron-builder.yml', '.gitignore', '.gitattributes', 'docs/guia-de-uso.md', 'docs/axon-integracao.md', 'docs/distribuicao.md', 'docs/release-notes.md', 'docs/fluxo-desenvolvimento.md', 'docs/isolamento-e-integracao.md', 'LICENSE']) if (await exists(path.join(root, relative))) files.push(relative);
 // Inspect the selected content before making the public directory. Local inventory
 // reports are excluded by allowlist, never copied then deleted afterward.
 for (const relative of files) {

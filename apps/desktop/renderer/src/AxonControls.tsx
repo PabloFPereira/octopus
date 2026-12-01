@@ -12,7 +12,8 @@ export function useAxon(session: Session, fail: (error: unknown) => void) {
   const [expanded, setExpanded] = useState(false);
   const [enabled, setEnabled] = useState(Boolean(session.axon_ativo));
   const [decisions, setDecisions] = useState(Boolean(session.axon_decisoes));
-  useEffect(() => { setEnabled(Boolean(session.axon_ativo)); setDecisions(Boolean(session.axon_decisoes)); }, [session.axon_ativo, session.axon_decisoes]);
+  const [automatic, setAutomatic] = useState(session.axon_automatico !== 0);
+  useEffect(() => { setEnabled(Boolean(session.axon_ativo)); setDecisions(Boolean(session.axon_decisoes)); setAutomatic(session.axon_automatico !== 0); }, [session.axon_ativo, session.axon_decisoes, session.axon_automatico]);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -20,11 +21,11 @@ export function useAxon(session: Session, fail: (error: unknown) => void) {
       if (mounted.current) setStatus({ instalado: false, versao: null, indexado: false, arquivos: 0, simbolos: 0, decisoes: 0, ultima_indexacao: null, aviso: (cause instanceof Error ? cause.message : String(cause)).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '') });
     });
     return () => { mounted.current = false; };
-  }, [session.sessao_id]);
-  const configure = async (enabled: boolean, decisions = Boolean(session.axon_decisoes)) => {
-    setBusy(true); setEnabled(enabled); setDecisions(decisions);
-    try { const updated = await window.octopus.axonConfigurar(session.sessao_id, enabled, decisions); setEnabled(Boolean(updated.axon_ativo)); setDecisions(Boolean(updated.axon_decisoes)); setPreview(null); if (enabled) setExpanded(true); }
-    catch (error) { setEnabled(Boolean(session.axon_ativo)); setDecisions(Boolean(session.axon_decisoes)); fail(error); }
+  }, [session.sessao_id, session.caminho_execucao]);
+  const configure = async (enabled: boolean, decisions = Boolean(session.axon_decisoes), auto = automatic) => {
+    setBusy(true); setEnabled(enabled); setDecisions(decisions); setAutomatic(auto);
+    try { const updated = await window.octopus.axonConfigurar(session.sessao_id, enabled, decisions, auto); setEnabled(Boolean(updated.axon_ativo)); setDecisions(Boolean(updated.axon_decisoes)); setAutomatic(updated.axon_automatico !== 0); setPreview(null); if (enabled) setExpanded(true); }
+    catch (error) { setEnabled(Boolean(session.axon_ativo)); setDecisions(Boolean(session.axon_decisoes)); setAutomatic(session.axon_automatico !== 0); fail(error); }
     finally { setBusy(false); }
   };
   const update = async () => {
@@ -42,7 +43,7 @@ export function useAxon(session: Session, fail: (error: unknown) => void) {
     } catch (error) { fail(error); }
     finally { if (mounted.current) setBusy(false); }
   };
-  return { status, busy, indexing, preview, review, expanded, enabled, decisions, setExpanded, configure, update, prepare,
+  return { status, busy, indexing, preview, review, expanded, enabled, decisions, automatic, setExpanded, configure, update, prepare,
     clear: () => { setPreview(null); setReview(false); }, close: () => setReview(false) };
 }
 
@@ -59,7 +60,8 @@ export function AxonControls({ session, axon, prompt, disabled }: {
         {axon.status.aviso && <p className="axon-warning">{axon.status.aviso}</p>}
         <label><input type="checkbox" checked={axon.enabled} disabled={blocked || !axon.status.indexado} onChange={e => axon.configure(e.target.checked)} />Usar Axon nesta sessão</label>
         <label><input type="checkbox" checked={axon.decisions} disabled={blocked || !session.axon_ativo} onChange={e => axon.configure(true, e.target.checked)} />Incluir decisões anteriores deste projeto</label>
-        {Boolean(session.axon_ativo) && <div className="axon-review-hint"><ShieldCheck size={12} /><span>Você revisa o contexto antes de enviar. Apenas esta pasta é consultada.</span><button className="text-button" type="button" disabled={blocked || !prompt.trim()} onClick={() => axon.prepare(prompt)}>Prévia do contexto</button></div>}
+        <label><input type="checkbox" checked={axon.automatic} disabled={blocked || !session.axon_ativo} onChange={e => axon.configure(true, axon.decisions, e.target.checked)} />Usar automaticamente ao enviar</label>
+        {Boolean(session.axon_ativo) && <div className="axon-review-hint"><ShieldCheck size={12} /><span>{axon.automatic ? 'O contexto deste projeto será consultado e enviado ao agente. Ele também pode buscar símbolos durante a tarefa.' : 'Você revisa o contexto antes de cada envio.'}</span><button className="text-button" type="button" disabled={blocked || !prompt.trim()} onClick={() => axon.prepare(prompt)}>Prévia do contexto</button></div>}
       </> : <p className="axon-loading"><LoaderCircle size={12} className="spin" /> Verificando Axon local…</p>}
     </div>}
   </ComposerPopover>;

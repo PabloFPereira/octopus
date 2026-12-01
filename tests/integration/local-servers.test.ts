@@ -98,7 +98,7 @@ test('npm em pasta com espaços: inicia, descobre descendente, registra logs, re
     await manager.save({ nome: 'Fixture editada', projeto_id: project.projeto_id, caminho_execucao: project.caminho_diretorio, comando: server.comando, url: server.url, servidor_id: server.servidor_id });
     store.close(); store = new Store(database, migration);
     assert.equal(store.localServers()[0].nome, 'Fixture editada'); assert.equal(new LocalServerManager(store).activeCount, 0);
-    assert.equal(store.db.prepare('PRAGMA user_version').get()!.user_version, 5);
+    assert.equal(store.db.prepare('PRAGMA user_version').get()!.user_version, 7);
   } finally { await manager.shutdown(); store.close(); await rm(directory, { recursive: true, force: true }); }
 });
 
@@ -109,6 +109,29 @@ test('servidores recusam pasta fora do projeto antes de cadastrar um comando', a
     const project = store.createProject('Projeto', await canonicalDirectory(directory));
     await assert.rejects(manager.save({ nome: 'Fora do projeto', projeto_id: project.projeto_id, caminho_execucao: tmpdir(), comando: 'node server.mjs', url: 'http://localhost:4000' }), /dentro do projeto/);
     assert.equal(store.localServers().length, 0);
+  } finally { await manager.shutdown(); store.close(); await rm(directory, { recursive: true, force: true }); }
+});
+
+test('ferramenta do agente inicia servidor CLI persistente no projeto e valida escopo antes da execução', { timeout: 60000 }, async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'octopus-agent-server-')); const store = new Store(':memory:', migration);
+  const manager = new LocalServerManager(store); const port = await freePort();
+  try {
+    const project = store.createProject('Servidor do agente', await canonicalDirectory(directory));
+    let session = store.createSession(project, 'claude', 'Desenvolver');
+    const input = { name: 'App do agente', command: `"${process.execPath}" "server fixture.mjs" ${port}`, url: `http://127.0.0.1:${port}` };
+    await assert.rejects(manager.startForSession(session, input), /somente leitura/);
+    session = store.configureAgent(session.sessao_id, { modelo: '', esforco: 'padrao', modo_acesso: 'direto' });
+    await assert.rejects(manager.startForSession(session, { ...input, url: 'https://example.com' }));
+    await assert.rejects(manager.startForSession(session, { ...input, directory: tmpdir() }), /dentro do projeto/);
+    assert.equal(store.localServers().length, 0);
+    await writeFile(path.join(directory, 'server fixture.mjs'), fixture);
+    const result = JSON.parse(await manager.startForSession(session, input));
+    assert.equal(result.http.codigo, 200); assert.equal(result.persistente, true); assert.equal(result.estado, 'online');
+    const existing = JSON.parse(await manager.startForSession(session, input));
+    assert.equal(existing.pid, result.pid); assert.equal(store.localServers().length, 1);
+    const restarted = JSON.parse(await manager.startForSession(session, { ...input, restart: true })); assert.notEqual(restarted.pid, result.pid);
+    assert.equal((await probeLocalHttp(input.url)).codigo, 200);
+    await manager.stop(result.servidor_id); assert.equal((await probeLocalHttp(input.url)).codigo, null);
   } finally { await manager.shutdown(); store.close(); await rm(directory, { recursive: true, force: true }); }
 });
 

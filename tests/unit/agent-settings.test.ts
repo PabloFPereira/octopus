@@ -9,12 +9,13 @@ test('configuração do Claude aplica modelo/esforço e distingue leitura, aprov
   const session = { caminho_execucao: process.cwd(), modelo: 'sonnet', esforco: 'low', modo_acesso: 'aprovacao', sessao_externa_id: 'native-session' } as Session;
   const ask = claudeOptions('claude.exe', session);
   assert.equal(ask.model, 'sonnet'); assert.equal(ask.effort, 'low'); assert.equal(ask.resume, 'native-session');
-  assert.equal(ask.permissionMode, 'default'); assert.deepEqual(ask.tools, ['Read','Glob','Grep','Edit','Write','Bash']);
+  assert.equal(ask.permissionMode, 'default'); assert.deepEqual(ask.tools, { type: 'preset', preset: 'claude_code' });
+  assert.deepEqual(ask.settingSources, ['project']); assert.ok(!('safe-mode' in ask.extraArgs!));
   assert.deepEqual((ask.settings as any).permissions.ask, ['Edit','Write','Bash']);
   const reading = claudeOptions('claude.exe', { ...session, modo_acesso: 'leitura' });
   assert.deepEqual(reading.tools, ['Read','Glob','Grep']); assert.equal(reading.permissionMode, 'dontAsk');
   const direct = claudeOptions('claude.exe', { ...session, modo_acesso: 'direto' });
-  assert.equal(direct.permissionMode, 'acceptEdits'); assert.ok(!direct.allowDangerouslySkipPermissions);
+  assert.equal(direct.permissionMode, 'bypassPermissions'); assert.equal(direct.allowDangerouslySkipPermissions, true);
 });
 test('Codex mantém sandbox e revisão pelo usuário nas políticas de escrita', () => {
   assert.deepEqual(codexPolicy({ modo_acesso: 'aprovacao' } as Session), { sandbox: 'workspace-write', approvalPolicy: 'untrusted', approvalsReviewer: 'user' });

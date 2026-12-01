@@ -1,0 +1,55 @@
+import { test,expect,_electron as electron } from '@playwright/test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdtemp,mkdir,writeFile,readFile,rm } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { Store } from '../../packages/persistence';
+
+const execute = promisify(execFile);
+const git = async (cwd: string,...args: string[]) => execute('git',['-c','user.name=Fixture','-c','user.email=fixture@localhost','-c','core.hooksPath=','-c','commit.gpgsign=false',...args],{ cwd,windowsHide:true });
+test('worktree e integração pela interface: conflito, resolução, validação e aplicação revisada',async () => {
+  test.setTimeout(90000);
+  const temp = await mkdtemp(path.join(tmpdir(),'octopus-worktree-ui-')); const root = path.join(temp,'repo'); const data = path.join(temp,'data'); await mkdir(root); await mkdir(data);
+  await git(root,'init','-b','main'); await git(root,'config','core.autocrlf','false');
+  await writeFile(path.join(root,'value.txt'),'base\n'); await writeFile(path.join(root,'check.cjs'),"const fs=require('node:fs'); if(!fs.readFileSync('value.txt','utf8').includes('human')) process.exit(2); console.log('INTEGRATION_TEST_OK');\n");
+  await git(root,'add','.'); await git(root,'commit','-m','initial');
+  const store = new Store(path.join(data,'octopus.sqlite'),path.resolve('migrations/001_initial.sql'));
+  const project = store.createProject('Projeto isolado',root); let session = store.createSession(project,'claude','Agente isolado');
+  session = store.configureAgent(session.sessao_id,{ modelo:'haiku',esforco:'low',modo_acesso:'direto' });
+  store.saveLayout({ abertas:[session.sessao_id],ativa:session.sessao_id,dividido:false,tema:'claro',som:false,silenciadas:[] }); store.close();
+  const env = Object.fromEntries(Object.entries({...process.env,OCTOPUS_DATA_DIR:data}).filter((value): value is [string,string] => value[1] !== undefined)); delete env.ELECTRON_RUN_AS_NODE; delete env.OCTOPUS_DEV_URL;
+  const app = await electron.launch({ args:[path.resolve('dist/main/index.js')],env });
+  try {
+    const page = await app.firstWindow(); await page.getByRole('button',{name:'Ambiente e integrações',exact:true}).click();
+    await page.getByRole('button',{name:'Preparar ambiente',exact:true}).click();
+    await expect(page.getByText('Sessão isolada',{exact:true})).toBeVisible();
+    const current = (await page.evaluate(() => window.octopus.carregar())).sessoes[0];
+    expect(current.caminho_execucao).not.toBe(root);
+    await writeFile(path.join(current.caminho_execucao,'value.txt'),'agent\n');
+    await writeFile(path.join(root,'value.txt'),'human\n'); await git(root,'add','.'); await git(root,'commit','-m','human update');
+    await page.getByLabel('Comandos de validação da integração').fill('node check.cjs');
+    await page.getByRole('button',{name:'Preparar integração',exact:true}).click();
+    const card = page.locator('.integration-card'); await expect(card).toContainText('Precisa de resolução',{timeout:20000});
+    await card.locator(':scope > summary').click();
+    await expect(page.getByLabel('Mensagem para Agente isolado')).toBeDisabled();
+    await page.getByRole('button',{name:'value.txt',exact:true}).click();
+    await expect(page.getByLabel('Resolução de value.txt')).toHaveValue(/<<<<<<< /);
+    await page.screenshot({path:'test-results/worktree-conflict.png'});
+    await page.getByLabel('Resolução de value.txt').fill('human + agent\n');
+    await page.getByRole('button',{name:'Salvar resolução',exact:true}).click();
+    await page.getByRole('button',{name:'Validar resolução',exact:true}).click();
+    await expect(card).toContainText('Pronta para revisão',{timeout:20000});
+    expect(await readFile(path.join(root,'value.txt'),'utf8')).toBe('human\n');
+    await card.getByText('Validações e saída',{exact:true}).click(); await expect(card.locator('pre').first()).toContainText('INTEGRATION_TEST_OK');
+    await page.screenshot({path:'test-results/worktree-review.png'});
+    await page.getByRole('button',{name:'Integrar em main',exact:true}).click();
+    await expect(card.locator('.integration-state')).toHaveText('Integrada');
+    await page.getByRole('button',{name:'Fechar ambiente e integrações',exact:true}).click();
+    await expect(page.getByLabel('Mensagem para Agente isolado')).toBeVisible();
+    await expect(page.getByLabel('Mensagem para Agente isolado')).toBeEnabled();
+    expect(await readFile(path.join(root,'value.txt'),'utf8')).toBe('human + agent\n');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect((await page.evaluate(() => window.octopus.carregar())).sessoes[0].caminho_execucao).toBe(current.caminho_execucao);
+  } finally { await app.close(); expect(path.resolve(temp).startsWith(path.resolve(tmpdir()) + path.sep)).toBe(true); await rm(temp,{recursive:true,force:true}); }
+});

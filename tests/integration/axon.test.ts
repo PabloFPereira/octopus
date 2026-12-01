@@ -91,7 +91,7 @@ test('supervisor exige prévia aprovada e envia exatamente o contexto revisado a
     manager = new SessionManager(store, [simulated], () => {}, { executable: process.execPath, script: fixture }, 6, axon);
     const project = store.createProject('Teste Axon', await canonicalDirectory(folder));
     let session = await manager.createSession(project.projeto_id, 'simulado', 'Contexto');
-    session = store.setAxon(session.sessao_id, true, false);
+    session = store.setAxon(session.sessao_id, true, false, false);
     await assert.rejects(manager.send(session.sessao_id, query), /nova prévia/);
     assert.equal(store.messages(session.sessao_id).length, 0);
     const preview = await axon.prepare(session, query);

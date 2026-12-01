@@ -6,10 +6,11 @@ import { pathKey } from '../security';
 import { budgetMonthStart, cleanUsage, emptyUsage, subtractUsage } from '../core/usage';
 import type { RecordedUsage, TokenUsage, UsageBudget, UsageFilter, UsageRecord, UsageReport, UsageSignal } from '../contracts';
 import type { AgentId, AgentSettings, Approval, ExecutionState, Layout, Message, Notice, NoticeType, Project, Session, SessionState } from '../contracts';
-import type { LocalServer, LocalServerInput } from '../contracts';
+import type { LocalServer, LocalServerInput, AgentActivity, ExecutionActivity } from '../contracts';
+import type { SessionWorkspace, IntegrationJob } from '../contracts/workspaces';
 
 const defaultLayout: Layout = { abertas: [], ativa: null, dividido: false, tema: 'escuro', som: false, silenciadas: [] };
-const sessionColumns = 'sessao_id, projeto_id, agente_id, nome, caminho_execucao, estado, sessao_externa_id, criacao_timestamp, atualizacao_timestamp, axon_ativo, axon_decisoes, modelo, esforco, modo_acesso, modelo_efetivo';
+const sessionColumns = 'sessao_id, projeto_id, agente_id, nome, caminho_execucao, estado, sessao_externa_id, criacao_timestamp, atualizacao_timestamp, axon_ativo, axon_decisoes, axon_automatico, modelo, esforco, modo_acesso, modelo_efetivo';
 const messageColumns = 'mensagem_id, sessao_id, execucao_id, papel, conteudo, sequencia, criacao_timestamp';
 const noticeColumns = 'notificacao_id, sessao_id, execucao_id, tipo, titulo, lida, criacao_timestamp';
 const now = () => new Date().toISOString();
@@ -20,7 +21,7 @@ export class Store {
     this.db = new DatabaseSync(file);
     this.db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
     const version = Number(this.db.prepare('PRAGMA user_version').get()?.user_version ?? 0);
-    if (version > 5) throw new Error('Banco de uma versão mais recente do Octopus.');
+    if (version > 7) throw new Error('Banco de uma versão mais recente do Octopus.');
     if (version === 0) this.transaction(() => {
       this.db.exec(readFileSync(migrationPath, 'utf8'));
       this.db.prepare('INSERT INTO tb_app_workspace (workspace_id, nome, criacao_timestamp) VALUES (?, ?, ?)')
@@ -42,6 +43,14 @@ export class Store {
     if (version < 5) this.transaction(() => {
       this.db.exec(readFileSync(path.join(path.dirname(migrationPath), '005_local_servers.sql'), 'utf8'));
       this.db.exec('PRAGMA user_version = 5');
+    });
+    if (version < 6) this.transaction(() => {
+      this.db.exec(readFileSync(path.join(path.dirname(migrationPath), '006_execution_activity.sql'), 'utf8'));
+      this.db.exec('PRAGMA user_version = 6');
+    });
+    if (version < 7) this.transaction(() => {
+      this.db.exec(readFileSync(path.join(path.dirname(migrationPath), '007_workspaces.sql'), 'utf8'));
+      this.db.exec('PRAGMA user_version = 7');
     });
   }
   transaction<T>(fn: () => T): T {
@@ -95,8 +104,44 @@ export class Store {
   }
   private hydrateSession(row: unknown): Session {
     const session = row as Session;
+    session.ambiente = this.workspace(session.sessao_id) ?? undefined;
     if (session.estado === 'executando' && this.db.prepare("SELECT 1 FROM tb_app_aprovacao WHERE sessao_id=? AND estado='pendente' LIMIT 1").get(session.sessao_id)) return { ...session, estado: 'aguardando_aprovacao' };
     return session;
+  }
+  workspace(id: string): SessionWorkspace | null {
+    const row = this.db.prepare('SELECT valor_json FROM tb_app_ambiente WHERE sessao_id=?').get(id);
+    return row ? JSON.parse(String(row.valor_json)) : null;
+  }
+  saveWorkspace(value: SessionWorkspace): Session {
+    this.transaction(() => {
+      const previous = this.session(value.sessao_id);
+      this.db.prepare('INSERT INTO tb_app_ambiente(sessao_id,valor_json) VALUES(?,?) ON CONFLICT(sessao_id) DO UPDATE SET valor_json=excluded.valor_json').run(value.sessao_id, JSON.stringify(value));
+      this.db.prepare('UPDATE tb_app_sessao SET caminho_execucao=?,sessao_externa_id=?,atualizacao_timestamp=? WHERE sessao_id=?').run(path.join(value.caminho_worktree, value.subdiretorio), previous.caminho_execucao === path.join(value.caminho_worktree, value.subdiretorio) ? previous.sessao_externa_id : null, now(), value.sessao_id);
+    });
+    return this.session(value.sessao_id);
+  }
+  acknowledgeWorkspaceHistory(id: string): void {
+    const workspace = this.workspace(id);
+    if (workspace?.retomar_historico) { workspace.retomar_historico = false; this.db.prepare('UPDATE tb_app_ambiente SET valor_json=? WHERE sessao_id=?').run(JSON.stringify(workspace),id); }
+  }
+  integrations(): IntegrationJob[] {
+    return this.db.prepare('SELECT valor_json FROM tb_app_integracao ORDER BY criado_em,rowid').all().map(row => JSON.parse(String(row.valor_json)));
+  }
+  integration(id: string): IntegrationJob {
+    const row = this.db.prepare('SELECT valor_json FROM tb_app_integracao WHERE integracao_id=?').get(id);
+    if (!row) throw new Error('Integração não encontrada.');
+    return JSON.parse(String(row.valor_json));
+  }
+  saveIntegration(value: IntegrationJob): void {
+    value.atualizado_em = now();
+    this.db.prepare('INSERT INTO tb_app_integracao(integracao_id,sessao_id,repo_chave,estado,valor_json,criado_em) VALUES(?,?,?,?,?,?) ON CONFLICT(integracao_id) DO UPDATE SET estado=excluded.estado,valor_json=excluded.valor_json').run(value.integracao_id,value.sessao_id,value.repo_chave,value.estado,JSON.stringify(value),value.criado_em);
+  }
+  integrationCommands(project: string): string[] | null {
+    const row = this.db.prepare('SELECT comandos_json FROM tb_app_integracao_config WHERE projeto_id=?').get(project);
+    return row ? JSON.parse(String(row.comandos_json)) : null;
+  }
+  saveIntegrationCommands(project: string, commands: string[]): void {
+    this.db.prepare('INSERT INTO tb_app_integracao_config(projeto_id,comandos_json) VALUES(?,?) ON CONFLICT(projeto_id) DO UPDATE SET comandos_json=excluded.comandos_json').run(project,JSON.stringify(commands));
   }
   sessions(): Session[] { return this.db.prepare(`SELECT ${sessionColumns} FROM tb_app_sessao ORDER BY criacao_timestamp`).all().map(row => this.hydrateSession(row)); }
   session(id: string): Session {
@@ -143,10 +188,20 @@ export class Store {
     this.db.prepare('UPDATE tb_app_aprovacao SET estado=?,decisao_timestamp=? WHERE aprovacao_id=?').run(state, now(), id);
     return this.db.prepare('SELECT aprovacao_id,sessao_id,execucao_id,ferramenta,entrada,estado,criacao_timestamp FROM tb_app_aprovacao WHERE aprovacao_id=?').get(id) as unknown as Approval;
   }
-  setAxon(id: string, enabled: boolean, decisions: boolean): Session {
-    this.db.prepare('UPDATE tb_app_sessao SET axon_ativo = ?, axon_decisoes = ?, atualizacao_timestamp = ? WHERE sessao_id = ?')
-      .run(Number(enabled), Number(decisions), now(), id);
+  setAxon(id: string, enabled: boolean, decisions: boolean, automatic = this.session(id).axon_automatico !== 0): Session {
+    this.db.prepare('UPDATE tb_app_sessao SET axon_ativo = ?, axon_decisoes = ?, axon_automatico = ?, atualizacao_timestamp = ? WHERE sessao_id = ?')
+      .run(Number(enabled), Number(decisions), Number(automatic), now(), id);
     return this.session(id);
+  }
+  activities(id: string): ExecutionActivity[] {
+    this.session(id);
+    return this.db.prepare('SELECT valor_json FROM (SELECT valor_json,inicio_timestamp,rowid AS ordem FROM tb_app_atividade WHERE sessao_id=? ORDER BY rowid DESC LIMIT 1000) ORDER BY ordem').all(id).map(row => JSON.parse(String(row.valor_json)));
+  }
+  recordActivity(session: string, execution: string, input: AgentActivity): ExecutionActivity {
+    const previous = this.db.prepare('SELECT valor_json FROM tb_app_atividade WHERE execucao_id=? AND atividade_id=?').get(execution, input.id);
+    const value: ExecutionActivity = { ...input, sessao_id: session, execucao_id: execution, inicio_timestamp: previous ? JSON.parse(String(previous.valor_json)).inicio_timestamp : now(), fim_timestamp: input.estado === 'executando' ? null : now() };
+    this.db.prepare('INSERT INTO tb_app_atividade (atividade_id,execucao_id,sessao_id,valor_json,inicio_timestamp) VALUES (?,?,?,?,?) ON CONFLICT(execucao_id,atividade_id) DO UPDATE SET valor_json=excluded.valor_json').run(input.id, execution, session, JSON.stringify(value), value.inicio_timestamp);
+    return value;
   }
   messages(id: string): Message[] {
     return (this.db.prepare(`SELECT ${messageColumns} FROM tb_app_mensagem WHERE sessao_id = ? ORDER BY sequencia`).all(id) as unknown as Message[])
@@ -271,6 +326,7 @@ export class Store {
   }
   reconcile(): void {
     this.transaction(() => {
+      this.db.prepare("UPDATE tb_app_atividade SET valor_json=json_set(valor_json,'$.estado','interrompida','$.fim_timestamp',?) WHERE json_extract(valor_json,'$.estado')='executando'").run(now());
       this.db.prepare("UPDATE tb_app_aprovacao SET estado='cancelada',decisao_timestamp=? WHERE estado='pendente'").run(now());
       const running = this.db.prepare('SELECT execucao_id, sessao_id FROM tb_app_execucao WHERE estado = ?').all('executando');
       for (const row of running) {

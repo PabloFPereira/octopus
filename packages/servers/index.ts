@@ -5,10 +5,10 @@ import https from 'node:https';
 import net from 'node:net';
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
-import type { LocalServer, LocalServerInput, LocalServerLogs, LocalServersReport, LocalServerView, ServerCommandSuggestion } from '../contracts';
+import type { LocalServer, LocalServerInput, LocalServerLogs, LocalServersReport, LocalServerView, ServerCommandSuggestion, Session } from '../contracts';
 import { isLocalHttpUrl, localServerInput, serverSchemas, type ListenerTarget } from '../contracts/servers';
 import { Store } from '../persistence';
-import { canonicalDirectory, pathKey, redactDiagnostics } from '../security';
+import { canonicalDirectory, pathKey, redactDiagnostics, projectEnvironment } from '../security';
 import { killProcessTree } from '../processes';
 import { parseServerCommand, resolveServerExecutable, serverSpawnCommand } from './commands';
 import { discoverLocalListeners, type ListenerInventory, type RawListener } from './inventory';
@@ -71,10 +71,14 @@ export class LocalServerManager {
   }
   private async directory(projectId: string, input: string): Promise<string> {
     const project = this.store.serverProject(projectId);
-    const root = await canonicalDirectory(project.caminho_diretorio); const directory = await canonicalDirectory(input);
-    const relative = path.relative(pathKey(root), pathKey(directory));
-    if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('A pasta de execução precisa estar dentro do projeto selecionado.');
-    return directory;
+    const directory = await canonicalDirectory(input);
+    const candidates = [project.caminho_diretorio,...this.store.sessions().filter(session => session.projeto_id === projectId && session.ambiente?.modo === 'isolado').map(session => session.caminho_execucao)];
+    for (const candidate of candidates) {
+      let root: string; try { root = await canonicalDirectory(candidate); } catch { continue; }
+      const relative = path.relative(pathKey(root), pathKey(directory));
+      if (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) return directory;
+    }
+    throw new Error('A pasta de execução precisa estar dentro do projeto selecionado ou de um worktree registrado.');
   }
   async save(input: LocalServerInput & { servidor_id?: string }): Promise<LocalServer> {
     if (this.closing) throw new Error('O Octopus está encerrando.');
@@ -110,7 +114,7 @@ export class LocalServerManager {
       const [command, ...args] = parseServerCommand(server.comando); const executable = await resolveServerExecutable(command, cwd);
       if (this.closing) throw new Error('O Octopus está encerrando.');
       const launch = serverSpawnCommand(executable, args);
-      const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' }; delete env.ELECTRON_RUN_AS_NODE; delete env.OCTOPUS_DEV_URL; delete env.OCTOPUS_DATA_DIR; delete env.FORCE_COLOR;
+      const env: NodeJS.ProcessEnv = { ...projectEnvironment(), NO_COLOR: '1' }; delete env.OCTOPUS_DEV_URL; delete env.OCTOPUS_DATA_DIR; delete env.FORCE_COLOR;
       const child = spawn(launch.file, launch.args, { cwd, env, shell: false, windowsHide: true, windowsVerbatimArguments: launch.windowsVerbatimArguments, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
       child.stdin.on('error', () => {}); child.stdin.end();
       let resolveClosed!: () => void;
@@ -161,6 +165,38 @@ export class LocalServerManager {
     } finally { if (timer) clearTimeout(timer); this.busy.delete(id); this.changed(id); }
   }
   async restart(id: string): Promise<void> { await this.operation(id, async () => { await this.stopRun(id); await this.startRun(id); }); }
+  async startForSession(session: Session, input: unknown): Promise<string> {
+    if (session.modo_acesso === 'leitura') throw new Error('A sessão permite somente leitura.');
+    const value = serverSchemas.agente.parse(input);
+    let reply = '';
+    await this.operation(`agent:${session.projeto_id}:${serverPort(value.url)}`, async () => {
+      if (this.closing) throw new Error('O Octopus está encerrando.');
+      const cwd = await this.directory(session.projeto_id, value.directory ?? session.caminho_execucao);
+      const sessionRoot = await canonicalDirectory(session.caminho_execucao);
+      const relative = path.relative(pathKey(sessionRoot),pathKey(cwd));
+      if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('O agente só pode iniciar servidores no ambiente da própria sessão.');
+      let definition = this.store.localServers().find(server => server.projeto_id === session.projeto_id && server.url === value.url);
+      if (definition) {
+        const existing = path.relative(pathKey(sessionRoot),pathKey(definition.caminho_execucao));
+        if (existing === '..' || existing.startsWith('..' + path.sep) || path.isAbsolute(existing)) throw new Error('Esta URL pertence a outro ambiente. Escolha outra porta para esta sessão.');
+      }
+      if (definition && (definition.comando !== value.command || pathKey(definition.caminho_execucao) !== pathKey(cwd)) && !value.restart) throw new Error('Já existe um cadastro para esta URL com outro comando ou pasta. Use restart para atualizar apenas esse servidor do projeto.');
+      if (definition && this.jobs.has(definition.servidor_id) && value.restart) await this.stop(definition.servidor_id);
+      if (!definition || !this.jobs.has(definition.servidor_id)) {
+        definition = await this.save({ ...(definition ? { servidor_id: definition.servidor_id } : {}), nome: value.name, projeto_id: session.projeto_id, caminho_execucao: cwd, comando: value.command, url: value.url });
+        await this.start(definition.servidor_id);
+      }
+      let http: Awaited<ReturnType<typeof probeLocalHttp>> | null = null;
+      const deadline = Date.now() + 10000;
+      while (this.jobs.has(definition.servidor_id) && Date.now() < deadline && !this.closing) {
+        http = await probeLocalHttp(definition.url); if (http.codigo !== null) break;
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      const job = this.jobs.get(definition.servidor_id);
+      reply = JSON.stringify({ servidor_id: definition.servidor_id, url: definition.url, pid: job?.child.pid ?? null, estado: !job ? 'falhou' : http?.codigo != null ? 'online' : 'sem_resposta_http', http, logs: this.readLogs(definition.servidor_id).texto.slice(-6000), persistente: Boolean(job), observacao: 'Este processo pertence ao gerenciador Localhost e continua ativo entre mensagens. O status HTTP informado deve ser conferido antes de declarar sucesso.' });
+    });
+    return reply;
+  }
   readLogs(id: string): LocalServerLogs { this.store.localServer(id); return { texto: redactDiagnostics(this.logs.get(id) ?? 'Nenhuma execução registrada nesta abertura do Octopus.'), ativo: this.jobs.has(id) }; }
   private owned(listener: RawListener): string | null {
     for (const [id, job] of this.jobs) if (job.child.pid && [listener.pid, ...listener.ancestrais].includes(job.child.pid)) return id;

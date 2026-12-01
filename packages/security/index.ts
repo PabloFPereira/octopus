@@ -21,6 +21,15 @@ export function pathsOverlap(a: string, b: string): boolean {
   return first === second || first.startsWith(second + path.sep) || second.startsWith(first + path.sep);
 }
 
+// A terminal may carry Git's environment from another checkout. Every project
+// subprocess must discover its repository from its own cwd instead.
+export function projectEnvironment(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env = { ...base };
+  const local = new Set(['ELECTRON_RUN_AS_NODE','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_PREFIX','GIT_SHALLOW_FILE','GIT_GRAFT_FILE','GIT_NAMESPACE']);
+  for (const key of Object.keys(env)) if (local.has(key.toUpperCase())) delete env[key];
+  return env;
+}
+
 // Applied to diagnostic output. Prompts and responses remain explicit conversation history.
 export function redactDiagnostics(value: string): string {
   return value.replace(/\b(?:sk-[a-zA-Z0-9_-]{8,}|gh[pousr]_[a-zA-Z0-9]{8,})\b/g, '[SEGREDO REMOVIDO]')

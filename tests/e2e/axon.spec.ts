@@ -26,6 +26,7 @@ test('Axon integrado: criar índice, revisar contexto, enviar e recuperar histó
     await expect(page.getByRole('button', { name: 'Atualizar índice', exact: true })).toBeVisible();
     await page.getByLabel('Usar Axon nesta sessão').check();
     await expect(page.getByLabel('Usar Axon nesta sessão')).toBeChecked();
+    await page.getByLabel('Usar automaticamente ao enviar').uncheck();
     await page.getByLabel('Mensagem para Consulta Axon').fill('Explique calculate_invoice_total invoice customer total');
     await page.getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(page.getByRole('dialog', { name: 'Revisar contexto Axon' })).toBeVisible();
@@ -45,6 +46,14 @@ test('Axon integrado: criar índice, revisar contexto, enviar e recuperar histó
     await page.getByRole('button', { name: 'Configurar contexto Axon' }).click();
     await expect(page.getByLabel('Usar Axon nesta sessão')).toBeChecked();
     await expect(page.getByText('Contexto Axon enviado', { exact: true })).toBeVisible();
+    await page.getByLabel('Usar automaticamente ao enviar').check();
+    await page.getByLabel('Mensagem para Consulta Axon').fill('Explique calculate_invoice_total com contexto automático.');
+    await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Interromper', exact: true })).toHaveCount(0);
+    await expect(page.getByText('Contexto Axon enviado', { exact: true })).toHaveCount(2);
+    await expect(page.locator('.execution-activity')).toBeVisible();
+    await page.getByRole('button', { name: 'Configurar contexto Axon' }).click();
     await page.getByLabel('Usar Axon nesta sessão').uncheck();
     await page.getByLabel('Mensagem para Consulta Axon').fill('Agora sem contexto extra');
     await page.getByRole('button', { name: 'Enviar mensagem' }).click();

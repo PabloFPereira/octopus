@@ -3,7 +3,7 @@
 > Uma central de comando para múltiplos agentes de IA trabalhando em paralelo.
 
 **Tipo:** aplicação desktop de produtividade e desenvolvimento assistido por IA  
-**Status:** versão 1.0.0 preparada para distribuição no Windows x64, com instalador, versão portátil e código público separado. O documento também mantém o planejamento original de evolução.  
+**Status:** código-fonte 1.2.0, com worktrees por sessão, fila de integração revisada, execução CLI, atividade separada da resposta final, Axon automático e servidores persistentes. Os instaladores públicos existentes são da versão 1.0.0; consulte o README e `docs/isolamento-e-integracao.md`. O documento também mantém o planejamento original de evolução.
 **Versão:** 1.0  
 **Idioma inicial:** português (Brasil)
 

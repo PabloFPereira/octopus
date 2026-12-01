@@ -1,25 +1,29 @@
 # Integração Axon + Octopus
 
-O Octopus consulta a biblioteca Axon instalada no Python local, prepara um pacote limitado de contexto e o encaminha ao adaptador escolhido somente após a revisão do usuário. Claude Code e Codex recebem esse pacote pela mesma entrada de mensagem; suas permissões de ferramentas permanecem as configuradas nos adaptadores.
+O Octopus consulta a biblioteca Axon instalada no Python local, prepara um pacote limitado de contexto e o encaminha ao adaptador escolhido. Com **Usar automaticamente ao enviar**, a consulta e o envio acontecem sem uma etapa de revisão; desmarque a opção para revisar cada pacote. Claude Code e Codex também podem consultar símbolos durante tarefas no modo automático, dentro do escopo da sessão e das permissões escolhidas.
 
 ```mermaid
 flowchart LR
     U[Mensagem do usuário] --> O[Octopus]
     O --> A[Axon local do projeto]
-    A --> P[Prévia de código e decisões]
-    P --> R[Revisão do usuário]
-    R --> C[Claude Code ou Codex]
-    R --> H[Histórico local da execução]
+    A --> P[Pacote limitado de código e decisões]
+    P --> M{Modo escolhido}
+    M --> R[Revisão manual]
+    M --> C[Envio automático ao agente]
+    R --> C
+    C --> H[Contexto registrado no histórico local]
 ```
 
 ## Uso
 
-1. Abrir a sessão do projeto e expandir **Axon**, acima do campo de mensagem.
+1. Abrir a sessão do projeto e expandir **Axon**, no menu da caixa de mensagem.
 2. Conferir a disponibilidade da biblioteca e do índice.
 3. Se necessário, clicar em **Criar índice** ou **Atualizar índice**. O Octopus não indexa todos os projetos automaticamente.
 4. Ativar **Usar Axon nesta sessão**. Decisões anteriores podem ser incluídas por uma opção separada.
-5. Escrever o pedido e enviar ou usar **Prévia do contexto**.
-6. Revisar o resultado e confirmar **Enviar com contexto Axon**. Voltar à mensagem não inicia nenhum agente.
+5. Deixar **Usar automaticamente ao enviar** marcado para consultar e enviar diretamente. O agente poderá fazer buscas adicionais durante a tarefa.
+6. Para revisar antes de enviar, desmarcar essa opção e usar **Prévia do contexto** ou enviar a mensagem para abrir a revisão; confirmar **Enviar com contexto Axon**. Voltar à mensagem não inicia nenhum agente.
+
+Sessões isoladas usam o índice da própria pasta. Se o Axon estiver habilitado e o novo worktree ainda não tiver índice, a preparação do contexto cria esse índice. Decisões da pasta original não são copiadas automaticamente. A busca durante uma tarefa consulta o índice; não grava decisões nem reindexa a cada busca.
 
 Se não houver resultado relevante, a prévia informa isso e permite enviar sem contexto adicional. Se o Axon estiver habilitado e a consulta falhar, o envio é bloqueado com erro explícito; não existe fallback silencioso. É possível desativar o Axon para enviar normalmente.
 

@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 import { killProcessTree } from '../processes';
+import { projectEnvironment } from '../security';
 
 export interface RpcMessage { id?: number | string; method?: string; params?: any; result?: any; error?: { message: string } }
 export class StdioRpc {
@@ -11,7 +12,7 @@ export class StdioRpc {
   constructor(executable: string, args: string[], cwd: string,
     notification: (method: string, params: any) => void = () => {},
     request: (method: string, params: any) => Promise<unknown> = async () => { throw new Error('Solicitação não suportada.'); }) {
-    const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
+    const env = projectEnvironment();
     this.child = spawn(executable, args, { cwd, env, shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
     const decoder = new StringDecoder('utf8'); let buffer = ''; let bytes = 0;
     const fail = (error: Error) => { for (const item of this.pending.values()) { clearTimeout(item.timer); item.reject(error); } this.pending.clear(); };
@@ -49,8 +50,8 @@ export class StdioRpc {
       this.pending.set(id, { resolve, reject, timer }); this.write({ id, method, params });
     });
   }
-  async initialize(): Promise<void> {
-    await this.call('initialize', { clientInfo: { name: 'octopus', version: '0.1.0' }, capabilities: { experimentalApi: false } });
+  async initialize(experimentalApi = false): Promise<void> {
+    await this.call('initialize', { clientInfo: { name: 'octopus', version: '1.2.0' }, capabilities: { experimentalApi } });
     this.notify('initialized');
   }
   async stop(): Promise<void> { if (this.stopped) return; await killProcessTree(this.child); await this.closed; }

@@ -29,13 +29,13 @@ Em redes corporativas que usam o cofre de certificados do Windows, use `$env:NOD
 
 1. Adicione um projeto indicando uma pasta local de confiança.
 2. Crie uma sessão com o **Agente simulado** para experimentar sem consumo de IA.
-3. Envie uma mensagem e observe a saída incremental, o histórico e a notificação de conclusão.
+3. Envie uma mensagem e observe o resultado, o histórico e a notificação de conclusão. Agentes reais mostram o resultado final, com comandos e saídas recolhidos em **Ações executadas**.
 4. Crie outras sessões e ative a visualização dividida. Fechar uma aba apenas oculta a conversa; o processo continua.
 5. Para usar um agente real, instale e autentique a CLI oficial, reabra o Octopus e escolha Codex ou Claude Code.
 
 O app não faz login nem armazena chaves. Os agentes reais utilizam a autenticação configurada em suas próprias ferramentas. Prompts e contexto acessado pelo agente podem ser enviados ao provedor configurado.
 
-## Entrega atual — 0.1.0
+## Entrega atual — código-fonte 1.2.0
 
 - Cadastro e arquivamento de projetos, com caminhos absolutos validados e resolução de links simbólicos.
 - Detecção de executáveis e verificação das opções exigidas pelas CLIs locais.
@@ -55,9 +55,13 @@ O app não faz login nem armazena chaves. Os agentes reais utilizam a autentica�
 - Cancelamento da árvore de processos, encerramento da sessão e confirmação ao sair durante execuções.
 - Central persistente de notificações, deduplicação por execução/tipo, indicadores não lidos e tentativa de entrega nativa com clique para abrir a sessão.
 - Silenciamento de notificações por sessão e som opcional nas notificações do sistema.
-- Consulta do branch, lista de alterações e diff de arquivos rastreados fora do staging.
+- Consulta de branch, arquivos alterados e diff; em sessões isoladas, inclui commits da sessão ainda não integrados e mudanças rastreadas no staging/árvore de trabalho.
 - Preload restrito, IPC validado, renderer isolado e sem Node.js, bloqueio de navegação e de novas janelas.
-- Integração com o Axon local: índice por projeto, busca híbrida, prévia do contexto, decisões opcionais e envio do contexto aprovado a qualquer adaptador.
+- Axon com contexto automático ou revisão manual, decisões opcionais e busca durante a tarefa. Índices de worktrees são independentes.
+- Perfis rápidos de modelo, ferramentas CLI nativas e servidores iniciados pelo gerenciador Localhost que permanecem ativos após a resposta.
+- Branch/worktree por sessão Git, fila de integração por repositório, testes em candidato separado e resolução de conflitos com revisão antes de aplicar. Pastas sem Git permitem uma execução por vez em diretórios sobrepostos.
+
+O fluxo completo está nos manuais de [desenvolvimento](fluxo-desenvolvimento.md) e [isolamento e integração](isolamento-e-integracao.md). Projetos Git precisam de commit inicial e checkout original limpo para preparar os ambientes. Não são copiados ambientes virtuais, dependências ou arquivos ignorados entre sessões.
 
 ## Modelo, esforço e permissões
 
@@ -71,7 +75,7 @@ Os modelos e os esforços vêm do catálogo da ferramenta instalada. No Claude, 
 | Pedir aprovação | Habilita edição e comandos. Claude encaminha solicitações de Edit/Write/Bash ao Octopus; Codex utiliza a política nativa `untrusted` com revisão pelo usuário. Leituras e operações permitidas pela ferramenta podem executar sem pergunta. |
 | Executar direto | Claude aceita edições e autoriza suas solicitações de ferramentas sem uma pergunta no Octopus. Codex usa escrita no projeto com política `never`; pedidos fora dessa política são recusados. Políticas administrativas das ferramentas continuam valendo. |
 
-**Claude não tem sandbox do sistema operacional nesta integração.** Os modos com escrita habilitam edição e comandos; a interface mostra essa condição. As sessões existentes continuam em leitura até você alterar sua configuração.
+**Claude não tem sandbox do sistema operacional nesta integração.** Os modos com escrita habilitam edição e comandos; a interface mostra essa condição. Novas sessões reais usam **Executar direto**. Sessões existentes conservam a política escolhida; se estiverem em leitura, use **Permitir edições e comandos** ou altere o modo no menu do agente.
 
 Quando uma aprovação é necessária, a sessão mostra a operação e os botões **Aprovar operação** e **Recusar**. Cada decisão vale para aquela solicitação; não cria uma regra permanente. Enquanto espera, as outras sessões continuam normalmente. Cancelar ou reiniciar o aplicativo cancela aprovações pendentes, sem interpretá-las como aceitas.
 

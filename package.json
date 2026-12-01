@@ -1,6 +1,6 @@
 {
   "name": "octopus",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Seus agentes de IA, projetos e servidores locais em um só lugar.",
   "type": "module",
